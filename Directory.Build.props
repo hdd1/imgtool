@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Keep publish output to a single exe (symbols embedded into assemblies). -->
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+</Project>

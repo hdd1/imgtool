@@ -1,0 +1,9 @@
+bin/
+obj/
+dist/
+samples/
+test_img/
+.claude/settings.local.json
+*.user
+.vs/
+TestResults/

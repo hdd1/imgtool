@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ImgTool.Core/ImgTool.Core.csproj" />
+    <Project Path="src/ImgTool.Tiff/ImgTool.Tiff.csproj" />
+    <Project Path="src/ImgTool/ImgTool.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ImgTool.Tests/ImgTool.Tests.csproj" />
+  </Folder>
+</Solution>
