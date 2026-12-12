@@ -1,4 +1,4 @@
-using ImgTool.Core;
+﻿using ImgTool.Core;
 using ImgTool.Tiff;
 
 namespace ImgTool;
@@ -182,8 +182,15 @@ public static class ImageOps
     public static void Resize(ImageDocument doc, int width, int height, FilterType filter)
     {
         if (width == doc.Width && height == doc.Height) return;
+        // With straight (unassociated) alpha the color of transparent pixels is arbitrary (often black);
+        // resampling it as is gives dark fringes at the edges, so color is premultiplied for resampling.
+        var alpha = doc.Alpha;
+        int depth = doc.BitDepth;
+        var straight = alpha is { AlphaAssociated: false } ? doc.Channels.Take(doc.ProcessChannelCount).ToList() : [];
+        foreach (var ch in straight) ch.Plane = Transforms.Premultiply(ch.Plane, alpha!.Plane);
         // Channels are processed one after another to bound peak memory.
         foreach (var ch in doc.Channels) ch.Plane = Resampler.Resize(ch.Plane, width, height, filter);
+        foreach (var ch in straight) ch.Plane = Transforms.Unpremultiply(ch.Plane, alpha!.Plane, depth);
         // Photoshop path coordinates are relative to the image size, so paths stay valid.
         GeometryChanged(doc, pathsInvalid: false);
     }

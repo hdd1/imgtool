@@ -111,6 +111,16 @@ imgtool info in.tif --format json
 
 - Вход: TIFF Gray / RGB / CMYK, 8 и 16 бит; contig и separate; strips и tiles; сжатие none, LZW, ZIP,
   PackBits, JPEG; порядок байт II и MM.
+- Вход PNG (с версии 0.2.0): все типы (Gray, RGB, палитра, Gray+альфа, RGBA), 1–16 бит, interlace (Adam7),
+  прозрачность tRNS (у палитры и цветовой ключ), pHYs → DPI, ICC (iCCP), XMP. Палитра становится RGB,
+  1/2/4 бита растягиваются до 8, 16 бит сохраняются при `--depth 16`. Формат определяется по содержимому
+  файла, а не по расширению.
+- Вход JPEG: Gray, RGB (YCbCr), CMYK/YCCK (инвертированный Adobe CMYK, как у Photoshop); DPI из JFIF или
+  APP13, ICC, XMP.
+- При ресайзе с обычной (unassociated) альфой, как в PNG, цвет на время ресемплинга умножается на альфу:
+  по краям прозрачных областей не появляется тёмная кайма.
+- Типичный сценарий Switch: `imgtool in.png -o out.png --resize 20x20 --exact` (без сохранения пропорций;
+  с `--flatten` прозрачность уходит на белый).
 - Extra-каналы: плашки (spot) и альфа-каналы Photoshop определяются по ресурсу DisplayInfo, имена берутся
   из ресурса Unicode Alpha Names. Прозрачность берётся из ExtraSamples (Photoshop пишет associated
   alpha и включает канал прозрачности в свои списки имён). Если каналы удаляются (`--flatten`), списки
@@ -130,6 +140,6 @@ imgtool info in.tif --format json
 ```
 src/ImgTool.Core   модель документа, ресемплинг, геометрия, единицы измерения
 src/ImgTool.Tiff   чтение и запись TIFF, ресурсы Photoshop, XMP
-src/ImgTool        CLI, операции, команда info, запись JPEG и PNG
-tests/             xUnit: синтетические CMYK+spot TIFF, round-trip, операции, CLI
+src/ImgTool        CLI, операции, команда info, чтение PNG и JPEG, запись JPEG, PNG и PDF
+tests/             xUnit: синтетические CMYK+spot TIFF и PNG всех типов, round-trip, операции, CLI
 ```

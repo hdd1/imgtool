@@ -4,6 +4,7 @@ using System.Text;
 using ImgTool;
 using ImgTool.Core;
 using ImgTool.Tiff;
+using ImgTool.Readers;
 using ImgTool.Writers;
 
 return App.Run(args, Console.Out, Console.Error);
@@ -35,12 +36,12 @@ namespace ImgTool
                         stdout.WriteLine($"imgtool {Version}");
                         return ExitOk;
                     case CommandKind.Info:
-                        doc = TiffReader.Read(cmd.Input!);
+                        doc = ImageReader.Read(cmd.Input!);
                         stdout.Write(InfoCommand.Render(cmd.Input!, doc, cmd.InfoFormat));
                         return ExitOk;
                 }
 
-                doc = TiffReader.Read(cmd.Input!);
+                doc = ImageReader.Read(cmd.Input!);
                 // Output is 8 bit unless --depth 16; converting first halves memory and time of the operations.
                 int depth = cmd.Settings.Depth ?? 8;
                 if (depth == 8) ImageOps.ConvertDepth(doc, 8);

@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 
 namespace ImgTool.Core;
 
@@ -101,6 +101,44 @@ public static class Transforms
                 for (int x = 0; x < s.Length; x++) d[x] = (ushort)(s[x] * 257);
             }
         }
+        return dst;
+    }
+
+    /// <summary>
+    /// Color multiplied by straight alpha, as a 16-bit plane so 8-bit color keeps its precision
+    /// at low alpha. Inverse: <see cref="Unpremultiply"/>.
+    /// </summary>
+    public static Plane Premultiply(Plane color, Plane alpha)
+    {
+        var dst = new Plane(color.Width, color.Height, 16);
+        float k = 65535f / color.MaxValue / alpha.MaxValue;
+        Parallel.For(0, color.Height, () => (new float[color.Width], new float[color.Width]), (y, _, buf) =>
+        {
+            var (c, a) = buf;
+            color.ReadRow(y, c);
+            alpha.ReadRow(y, a);
+            for (int x = 0; x < c.Length; x++) c[x] = c[x] * a[x] * k;
+            dst.WriteRow(y, c);
+            return buf;
+        }, _ => { });
+        return dst;
+    }
+
+    /// <summary>Divides premultiplied 16-bit color by alpha back into a plane of the given depth.</summary>
+    public static Plane Unpremultiply(Plane premultiplied, Plane alpha, int bitDepth)
+    {
+        var dst = new Plane(premultiplied.Width, premultiplied.Height, bitDepth);
+        float outMax = dst.MaxValue, aMax = alpha.MaxValue;
+        Parallel.For(0, dst.Height, () => (new float[dst.Width], new float[dst.Width]), (y, _, buf) =>
+        {
+            var (c, a) = buf;
+            premultiplied.ReadRow(y, c);
+            alpha.ReadRow(y, a);
+            for (int x = 0; x < c.Length; x++)
+                c[x] = a[x] > 0 ? Math.Min(outMax, c[x] / 65535f * aMax / a[x] * outMax) : 0;
+            dst.WriteRow(y, c);
+            return buf;
+        }, _ => { });
         return dst;
     }
 }

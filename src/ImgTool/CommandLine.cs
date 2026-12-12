@@ -174,6 +174,7 @@ public static class CommandLine
           --log <file>           append a log line per run
           -q, --quiet            no output on success
 
+        Input: TIFF, PNG (any color type and bit depth, palette, transparency) or JPEG, detected by content.
         Output format is chosen by extension: .tif/.tiff, .jpg/.jpeg, .png, .pdf
         PDF: flattened on white, 8 bit, zip compressed; spot channels stay separate inks (DeviceN).
         Resolution in pixels/cm is converted to dpi (same physical size); output is always in dpi.
